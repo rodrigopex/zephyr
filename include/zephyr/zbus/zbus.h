@@ -268,14 +268,21 @@ struct zbus_channel_observation {
 #define ZBUS_RUNTIME_OBSERVERS_LIST_INIT(_slist_name) /* No runtime observers */
 #endif
 
-/* The channel and observer definitions below declare the object with these
- * macros first. The declaration gives the const object external linkage in C++,
- * where repeating 'extern' on a definition that has a section attribute is
- * reported by Clang with -Wsection if the object was already declared.
- */
 #define _ZBUS_OBS_EXTERN(_name) extern const struct zbus_observer _name
 
 #define _ZBUS_CHAN_EXTERN(_name) extern const struct zbus_channel _name
+
+/*
+ * In C++, declare const objects extern before defining them to give them external linkage.
+ * Putting extern on the section-attributed definition triggers Clang's -Wsection when an
+ * earlier declaration exists. In C, the definition already has external linkage, and an
+ * extra declaration can trigger -Wredundant-decls.
+ */
+#ifdef __cplusplus
+#define ZBUS_INTERNAL_CPP_DECLARE(_declare, _name) _declare(_name)
+#else
+#define ZBUS_INTERNAL_CPP_DECLARE(_declare, _name)
+#endif
 
 #define ZBUS_REF(_value) &(_value)
 
@@ -328,7 +335,7 @@ struct zbus_channel_observation {
 		IF_ENABLED(CONFIG_ZBUS_MSG_SUBSCRIBER_NET_BUF_POOL_ISOLATION,                      \
 			   (.msg_subscriber_pool = NULL,))                                         \
 	};                                                                                         \
-	_ZBUS_CHAN_EXTERN(_name);                                                                  \
+	ZBUS_INTERNAL_CPP_DECLARE(_ZBUS_CHAN_EXTERN, _name);                                       \
 	const STRUCT_SECTION_ITERABLE(zbus_channel, _name) = {                                     \
 		ZBUS_CHANNEL_NAME_INIT(_name) /* Maybe removed */                                  \
 		IF_ENABLED(CONFIG_ZBUS_CHANNEL_ID, (.id = _id,))                                   \
@@ -492,7 +499,7 @@ struct zbus_channel_observation {
 			.priority = ZBUS_MIN_THREAD_PRIORITY,                 \
 		))                                                            \
 	};                                                                    \
-	_ZBUS_OBS_EXTERN(_name);                                              \
+	ZBUS_INTERNAL_CPP_DECLARE(_ZBUS_OBS_EXTERN, _name);                    \
 	const STRUCT_SECTION_ITERABLE(zbus_observer, _name) = {               \
 		ZBUS_OBSERVER_NAME_INIT(_name) /* Name field */               \
 		.type = ZBUS_OBSERVER_SUBSCRIBER_TYPE,                        \
@@ -535,7 +542,7 @@ struct zbus_channel_observation {
 			.priority = ZBUS_MIN_THREAD_PRIORITY,                                      \
 		))                                                                                 \
 	};                                                                                         \
-	_ZBUS_OBS_EXTERN(_name);                                                                   \
+	ZBUS_INTERNAL_CPP_DECLARE(_ZBUS_OBS_EXTERN, _name);                                        \
 	const STRUCT_SECTION_ITERABLE(zbus_observer, _name) = {                                    \
 		ZBUS_OBSERVER_NAME_INIT(_name) /* Name field */                                    \
 		.type = ZBUS_OBSERVER_LISTENER_TYPE,                                               \
@@ -576,7 +583,7 @@ struct zbus_channel_observation {
 			.priority = ZBUS_MIN_THREAD_PRIORITY,                 \
 		))                                                            \
 	};                                                                    \
-	_ZBUS_OBS_EXTERN(_name);                                              \
+	ZBUS_INTERNAL_CPP_DECLARE(_ZBUS_OBS_EXTERN, _name);                    \
 	const STRUCT_SECTION_ITERABLE(zbus_observer, _name) = {               \
 		ZBUS_OBSERVER_NAME_INIT(_name) /* Name field */               \
 		.type = ZBUS_OBSERVER_MSG_SUBSCRIBER_TYPE,                    \
@@ -638,7 +645,7 @@ void async_listener_work_handler(struct k_work *item);
 			.priority = ZBUS_MIN_THREAD_PRIORITY,                     \
 		))                                                                \
 	};                                                                        \
-	_ZBUS_OBS_EXTERN(_name);                                                  \
+	ZBUS_INTERNAL_CPP_DECLARE(_ZBUS_OBS_EXTERN, _name);                        \
 	const STRUCT_SECTION_ITERABLE(zbus_observer, _name) = {                   \
 		ZBUS_OBSERVER_NAME_INIT(_name) /* Name field */                   \
 		.type = ZBUS_OBSERVER_ASYNC_LISTENER_TYPE,                        \
