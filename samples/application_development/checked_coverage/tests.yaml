@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+sample:
+  name: Checked coverage with GCC SSA
+tests:
+  sample.app_dev.checked_coverage:
+    harness: ztest
+    tags:
+      - coverage
+    platform_allow:
+      - mps2/an385
+    integration_platforms:
+      - mps2/an385
+    toolchain_allow:
+      - zephyr/gnu
